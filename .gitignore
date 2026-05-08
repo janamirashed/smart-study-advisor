@@ -1,0 +1,28 @@
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Python / Django
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.env
+venv/
+env/
+*.egg-info/
+dist/
+build/
+db.sqlite3
+
+# React Native / Node
+mobile/node_modules/
+mobile/.expo/
+mobile/.expo-shared/
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
