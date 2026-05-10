@@ -3,7 +3,9 @@ import subprocess
 from pathlib import Path
 
 def get_prolog_recommendations(completed_courses, difficulty, interests):
-    BASE_DIR = Path(__file__).resolve().parents[3] / 'prolog'
+    KNOWLEDGE_BASE_DIR = (Path(__file__).resolve().parents[3] / 'prolog' / 'knowledge_base.pl').as_posix()
+    RULES_DIR = (Path(__file__).resolve().parents[3] / 'prolog' / 'rules.pl').as_posix()
+    SWIPL_PATH = r"C:\Program Files\swipl\bin\swipl.exe"
 
     assertions = []
     for course_id in completed_courses:
@@ -17,23 +19,23 @@ def get_prolog_recommendations(completed_courses, difficulty, interests):
     joined = ", ".join(assertions)
 
     query = (
-        f"consult('{BASE_DIR}/knowledge_base.pl'), "
-        f"consult('{BASE_DIR}/rules.pl'), "
-        f"{joined}"
+        f"consult('{KNOWLEDGE_BASE_DIR}'), "
+        f"consult('{RULES_DIR}'), "
+        f"{joined}, "
         f"all_recommendations(s, Courses), "
         f"write(Courses), nl."
     )
 
     try:
         result = subprocess.run(
-            ['swipl', '--quiet', '-g', query, '-t', 'halt'],
+            [SWIPL_PATH, '--quiet', '-g', query, '-t', 'halt'],
             capture_output=True,
             text=True,
             timeout=10
         )
     except FileNotFoundError:
         raise RuntimeError("SWI-Prolog not found")
-    except TimeoutError:
+    except subprocess.TimeoutExpired:
         raise RuntimeError("This took too long")
 
     if result.returncode != 0:
@@ -44,7 +46,7 @@ def get_prolog_recommendations(completed_courses, difficulty, interests):
     if not output or output == '[]':
         return []
 
-    ids = re.findall(r'\(\s*(\w+)', output)
+    ids = re.findall(r'\(\s*(\w+)\s*,', output)
     return ids
 
 
