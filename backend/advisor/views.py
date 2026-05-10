@@ -40,3 +40,4 @@ def recommend_prolog(request):
     return Response({
         'recommendations': CourseSerializer(courses, many=True).data
     })
+
