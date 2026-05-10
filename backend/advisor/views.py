@@ -3,6 +3,7 @@ from rest_framework.response import Response
 
 from advisor.models import Course
 from advisor.serializers import CourseSerializer, StudentInputSerializer
+from advisor.services.ai_service import get_ai_recommendations
 from advisor.services.prolog_service import get_prolog_recommendations
 
 
@@ -41,3 +42,21 @@ def recommend_prolog(request):
         'recommendations': CourseSerializer(courses, many=True).data
     })
 
+@api_view(['POST'])
+def recommend_ai(request):
+    serializer = StudentInputSerializer(data=request.data)
+    if not serializer.is_valid():
+        return Response(serializer.errors, status=400)
+    data = serializer.validated_data
+    try:
+        recommendations = get_ai_recommendations(
+            completed_courses=data['completed_courses'],
+            difficulty=data['difficulty_preference'],
+            interests=data['interests']
+        )
+    except RuntimeError as e:
+        return Response({'error': str(e)}, status=500)
+
+    return Response({
+        'recommendations': recommendations
+    })
