@@ -19,8 +19,24 @@ def recommend_prolog(request):
     if not serializer.is_valid():
         return Response(serializer.errors, status=400)
     data = serializer.validated_data
-    prolog_ids = get_prolog_recommendations(
-        completed_courses=data['completed_courses'],
-        difficulty=data['difficulty_preference'],
-        interests=data['interests']
-    )
+    try:
+        prolog_ids = get_prolog_recommendations(
+            completed_courses=data['completed_courses'],
+            difficulty=data['difficulty_preference'],
+            interests=data['interests']
+        )
+    except RuntimeError as e:
+        return Response({'error': str(e)}, status=500)
+
+    # courses is empty
+    if not prolog_ids:
+        return Response({'recommendations': []})
+
+    # found matching courses
+    courses = Course.objects.filter(
+        prolog_id__in=prolog_ids
+    ).prefetch_related('prerequisites', 'topic')
+
+    return Response({
+        'recommendations': CourseSerializer(courses, many=True).data
+    })
