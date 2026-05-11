@@ -1,14 +1,15 @@
-const BASE_URL = 'http://192.168.1.8:8000/api'; // Host machine LAN IP
+const BASE_URL = "http://192.168.1.8:8000/api"; // Host machine LAN IP
 export async function fetchCourses() {
   const response = await fetch(`${BASE_URL}/courses/`);
-  if (!response.ok) throw new Error(`Failed to fetch courses: ${response.status}`);
+  if (!response.ok)
+    throw new Error(`Failed to fetch courses: ${response.status}`);
   return response.json();
 }
 
 export async function getRecommendationsProlog(body) {
   const response = await fetch(`${BASE_URL}/recommend/prolog/`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
   if (!response.ok) {
@@ -20,8 +21,8 @@ export async function getRecommendationsProlog(body) {
 
 export async function getRecommendationsAI(body) {
   const response = await fetch(`${BASE_URL}/recommend/ai/`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
   if (!response.ok) {
