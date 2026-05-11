@@ -2,3 +2,4 @@ python-dotenv
 protobuf
 djangorestframework
 django
+google-generativeai

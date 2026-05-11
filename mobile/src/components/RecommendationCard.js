@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
-// Soft Ghibli-inspired card colors
+// soft ghibli inspired card colors
 const CARD_COLORS = [
   { bg: '#D4E8D4', border: '#A8C8AA', text: '#2D4D2D', badge: '#5A8A5A' }, // sage
   { bg: '#EED8D8', border: '#D4A8A8', text: '#4D2D2D', badge: '#9A5A5A' }, // dusty rose
@@ -12,16 +12,13 @@ const CARD_COLORS = [
   { bg: '#D4EAE4', border: '#90CFC0', text: '#1A4040', badge: '#3A8A7A' }, // seafoam
 ];
 
-// Derive difficulty badge colors from the card's own accent/badge color
+// difficulty badge colors from the card's own accent/badge color
 // so the dot + badge always match the card — no visual clash.
 const getDiffStyle = (difficulty, cardBadge) => {
-  // Label-only varies the text suffix; color is anchored to the card accent
-  const labelMap = { Easy: 'Easy', Medium: 'Medium', Hard: 'Hard' };
   return {
     bg: cardBadge + '22',  // 13% opacity tint of card accent
     dot: cardBadge,
     text: cardBadge,
-    label: labelMap[difficulty] || difficulty,
   };
 };
 
@@ -29,9 +26,17 @@ export default function RecommendationCard({ course, index }) {
   const col = CARD_COLORS[index % CARD_COLORS.length];
   const diff = getDiffStyle(course.difficulty, col.badge);
 
+  // capitalize difficulty label for display
+  const diffLabel = course.difficulty
+    ? course.difficulty.charAt(0).toUpperCase() + course.difficulty.slice(1)
+    : '';
+
+  // description line: AI → reason, Prolog → topic fallback
+  const description = course.reason || (course.topic ? `Topic: ${course.topic}` : '');
+
   return (
     <View style={[s.card, { backgroundColor: col.bg, borderColor: col.border }]}>
-      {/* Number + title */}
+      {/* number + title */}
       <View style={s.topRow}>
         <View style={[s.badge, { backgroundColor: col.badge }]}>
           <Text style={s.badgeTxt}>{index + 1}</Text>
@@ -42,16 +47,20 @@ export default function RecommendationCard({ course, index }) {
         </View>
       </View>
 
-      {/* Reason */}
-      <Text style={[s.reason, { color: col.text + 'BB' }]}>{course.reason}</Text>
+      {/* description (reason for AI, topic for Prolog) */}
+      {description ? (
+        <Text style={[s.reason, { color: col.text + 'BB' }]}>{description}</Text>
+      ) : null}
 
-      {/* Difficulty only — no tags */}
-      <View style={[s.diffBadge, { backgroundColor: diff.bg }]}>
-        <View style={[s.dot, { backgroundColor: diff.dot }]} />
-        <Text style={[s.diffTxt, { color: diff.text }]}>{course.difficulty}</Text>
-      </View>
+      {/* difficulty badge */}
+      {diffLabel ? (
+        <View style={[s.diffBadge, { backgroundColor: diff.bg }]}>
+          <View style={[s.dot, { backgroundColor: diff.dot }]} />
+          <Text style={[s.diffTxt, { color: diff.text }]}>{diffLabel}</Text>
+        </View>
+      ) : null}
 
-      {/* Prerequisites */}
+      {/* prerequisites */}
       {course.prerequisites?.length > 0 && (
         <View style={[s.prereq, { borderTopColor: col.border }]}>
           <Ionicons name="git-branch-outline" size={13} color={col.badge} style={{ marginRight: 5 }} />

@@ -16,7 +16,7 @@ export default function App() {
         <Stack.Navigator
           screenOptions={{
             headerShown: false,
-            contentStyle: { backgroundColor: '#F5F0E8' },
+            contentStyle: { backgroundColor: '#EFF4EF' },
             animation: 'slide_from_right',
           }}
         >

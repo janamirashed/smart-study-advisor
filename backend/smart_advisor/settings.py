@@ -24,14 +24,16 @@ print(os.getenv("SWIPL_PATH"))
 
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = 'django-insecure-sloj_r9w49(z+c=@6r_duv!@-p%g@r^0zol7c*^^m82uvu*+0e'
-SWIPL_PATH = os.getenv("SWIPL_PATH")
+SWIPL_PATH = os.getenv("SWIPL_PATH") or "swipl"
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 print(SWIPL_PATH)
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['*']
+
+CORS_ALLOW_ALL_ORIGINS = True
 
 
 # Application definition
@@ -45,10 +47,12 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
 
     'rest_framework',
-    'advisor'
+    'advisor',
+    'corsheaders',
 ]
 
 MIDDLEWARE = [
+    'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',

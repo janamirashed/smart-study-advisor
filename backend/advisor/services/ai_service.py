@@ -1,6 +1,9 @@
 import json
 
 import google.generativeai as genai
+from django.conf import settings
+
+genai.configure(api_key=settings.GEMINI_API_KEY)
 
 def get_ai_recommendations(completed_courses, difficulty, interests):
     model = genai.GenerativeModel('gemini-3-flash-preview')

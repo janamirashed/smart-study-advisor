@@ -7,52 +7,77 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons, MaterialCommunityIcons, Feather } from '@expo/vector-icons';
 import RecommendationCard from '../components/RecommendationCard';
-
-const MOCK_RESULTS = [
-  {
-    name: 'Data Structures & Algorithms',
-    code: 'CS 301', difficulty: 'Medium',
-    reason: "Builds on your CS 201 foundation. Core for AI and web development paths.",
-    tags: ['Core', 'Problem Solving'], prerequisites: ['CS 201'],
-  },
-  {
-    name: 'Intro to Machine Learning',
-    code: 'CS 420', difficulty: 'Hard',
-    reason: "Matches your AI & ML interest. Strong math background makes you ready.",
-    tags: ['AI & ML', 'Elective'], prerequisites: ['Linear Algebra', 'Statistics'],
-  },
-  {
-    name: 'Web Technologies',
-    code: 'CS 350', difficulty: 'Easy',
-    reason: "Great for your Web Dev interest. Practical and project-based.",
-    tags: ['Web Dev', 'Practical'], prerequisites: ['CS 101'],
-  },
-  {
-    name: 'Database Systems',
-    code: 'CS 310', difficulty: 'Medium',
-    reason: "Foundational for data science and web development tracks.",
-    tags: ['Data', 'Core'], prerequisites: ['CS 201'],
-  },
-];
+import { getRecommendationsProlog, getRecommendationsAI } from '../services/api';
 
 export default function ResultsScreen({ route, navigation }) {
   const { mode, preferences } = route.params;
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [results, setResults] = useState([]);
   const fadeAnim = useRef(new Animated.Value(0)).current;
-  const slideAnims = useRef(MOCK_RESULTS.map(() => new Animated.Value(50))).current;
+  const slideAnimsRef = useRef([]);
   const isAI = mode === 'ai';
 
   useEffect(() => {
-    const t = setTimeout(() => {
-      setResults(MOCK_RESULTS);
-      setLoading(false);
-      Animated.timing(fadeAnim, { toValue: 1, duration: 400, useNativeDriver: true }).start();
-      Animated.stagger(90, slideAnims.map(anim =>
-        Animated.timing(anim, { toValue: 0, duration: 380, useNativeDriver: true })
-      )).start();
-    }, 1300);
-    return () => clearTimeout(t);
+    let cancelled = false;
+
+    (async () => {
+      try {
+        // Build the request body matching backend's StudentInputSerializer
+        const body = {
+          completed_courses: preferences.completedCourses,   // prolog_id[]
+          difficulty_preference: preferences.difficulty,       // 'easy' | 'medium' | 'hard'
+          interests: preferences.interests,                    // topic id[]
+        };
+
+        let data;
+        if (isAI) {
+          const res = await getRecommendationsAI(body);
+          // AI returns: { recommendations: [{ code, name, topic, reason }] }
+          // Normalize to a common shape
+          data = (res.recommendations || []).map(r => ({
+            name: r.name,
+            code: r.code,
+            difficulty: r.difficulty || preferences.difficulty,  // AI may not return difficulty
+            reason: r.reason || '',
+            topic: r.topic || '',
+            prerequisites: [],       // AI doesn't return prereqs
+            isAI: true,
+          }));
+        } else {
+          const res = await getRecommendationsProlog(body);
+          // Prolog returns: { recommendations: [{ prolog_id, code, name, year, semester, credit_hrs, difficulty, is_elective, topic: {id, display_name}, prerequisites: [...] }] }
+          data = (res.recommendations || []).map(r => ({
+            name: r.name,
+            code: r.code,
+            difficulty: r.difficulty || 'medium',
+            reason: '',  // Prolog doesn't return reasons — card will show topic instead
+            topic: r.topic?.display_name || '',
+            prerequisites: (r.prerequisites || []).map(p => p.name),
+            isAI: false,
+          }));
+        }
+
+        if (cancelled) return;
+        setResults(data);
+
+        // Create slide anims for each result
+        slideAnimsRef.current = data.map(() => new Animated.Value(50));
+
+        // Animate in
+        Animated.timing(fadeAnim, { toValue: 1, duration: 400, useNativeDriver: true }).start();
+        Animated.stagger(90, slideAnimsRef.current.map(anim =>
+          Animated.timing(anim, { toValue: 0, duration: 380, useNativeDriver: true })
+        )).start();
+
+      } catch (e) {
+        if (!cancelled) setError(e.message);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+
+    return () => { cancelled = true; };
   }, []);
 
   // Theme-matched gradients: dusty rose for AI, sage green for Prolog
@@ -78,7 +103,7 @@ export default function ResultsScreen({ route, navigation }) {
         </View>
 
         <Text style={s.headerTitle}>
-          {loading ? 'Thinking...' : `${results.length} Courses\nRecommended`}
+          {loading ? 'Thinking...' : error ? 'Oops!' : `${results.length} Courses\nRecommended`}
         </Text>
         <Text style={s.headerSub}>
           {isAI ? 'Powered by Gemini API' : 'Powered by Prolog Inference Engine'}
@@ -86,7 +111,7 @@ export default function ResultsScreen({ route, navigation }) {
       </LinearGradient>
 
       {/* ── Stats card ─────────────────── */}
-      {!loading && (
+      {!loading && !error && (
         <Animated.View style={[s.statsCard, { opacity: fadeAnim }]}>
           <View style={s.statItem}>
             <Text style={s.statNum}>{preferences.completedCourses.length}</Text>
@@ -100,10 +125,12 @@ export default function ResultsScreen({ route, navigation }) {
           <View style={s.statDivider} />
           <View style={s.statItem}>
             <View style={[s.statDot, {
-              backgroundColor: preferences.difficulty === 'Easy' ? '#7A9E7A'
-                : preferences.difficulty === 'Medium' ? '#C4A060' : '#C47070'
+              backgroundColor: preferences.difficulty === 'easy' ? '#7A9E7A'
+                : preferences.difficulty === 'medium' ? '#C4A060' : '#C47070'
             }]} />
-            <Text style={s.statLbl}>{preferences.difficulty}</Text>
+            <Text style={s.statLbl}>
+              {preferences.difficulty.charAt(0).toUpperCase() + preferences.difficulty.slice(1)}
+            </Text>
           </View>
         </Animated.View>
       )}
@@ -118,10 +145,45 @@ export default function ResultsScreen({ route, navigation }) {
             </Text>
           </View>
         </View>
+      ) : error ? (
+        /* ── Error ─────────────────────── */
+        <View style={s.loadingWrap}>
+          <View style={s.errorCard}>
+            <Feather name="alert-circle" size={36} color="#C47070" />
+            <Text style={s.errorTitle}>Something went wrong</Text>
+            <Text style={s.errorMsg}>{error}</Text>
+            <TouchableOpacity
+              style={s.retryBtn}
+              onPress={() => navigation.goBack()}
+              activeOpacity={0.8}
+            >
+              <Feather name="arrow-left" size={14} color="#fff" style={{ marginRight: 6 }} />
+              <Text style={s.retryTxt}>Go Back & Retry</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      ) : results.length === 0 ? (
+        /* ── Empty state ───────────────── */
+        <View style={s.loadingWrap}>
+          <View style={s.emptyCard}>
+            <Ionicons name="search-outline" size={40} color="#7A8A7A" />
+            <Text style={s.emptyTitle}>No recommendations</Text>
+            <Text style={s.emptyMsg}>
+              Try adjusting your difficulty preference or selecting different interests.
+            </Text>
+          </View>
+        </View>
       ) : (
+        /* ── Results list ──────────────── */
         <ScrollView style={s.list} contentContainerStyle={s.listContent} showsVerticalScrollIndicator={false}>
           {results.map((course, i) => (
-            <Animated.View key={course.code} style={{ opacity: fadeAnim, transform: [{ translateY: slideAnims[i] }] }}>
+            <Animated.View
+              key={course.code + i}
+              style={{
+                opacity: fadeAnim,
+                transform: [{ translateY: slideAnimsRef.current[i] || new Animated.Value(0) }],
+              }}
+            >
               <RecommendationCard course={course} index={i} />
             </Animated.View>
           ))}
@@ -173,6 +235,32 @@ const s = StyleSheet.create({
     shadowOpacity: 0.07, shadowRadius: 14, elevation: 5,
   },
   loadingTxt: { marginTop: 16, fontSize: 14, color: '#7A8A7A', fontWeight: '600', textAlign: 'center' },
+
+  // ── Error card ──
+  errorCard: {
+    backgroundColor: '#fff', borderRadius: 24, padding: 30,
+    alignItems: 'center', marginHorizontal: 40,
+    shadowColor: '#000', shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.07, shadowRadius: 14, elevation: 5,
+  },
+  errorTitle: { fontSize: 17, fontWeight: '800', color: '#2E3D2E', marginTop: 14 },
+  errorMsg: { fontSize: 13, color: '#7A8A7A', textAlign: 'center', marginTop: 6, lineHeight: 19 },
+  retryBtn: {
+    flexDirection: 'row', alignItems: 'center',
+    backgroundColor: '#C47070', paddingHorizontal: 20, paddingVertical: 12,
+    borderRadius: 14, marginTop: 18,
+  },
+  retryTxt: { color: '#fff', fontSize: 14, fontWeight: '700' },
+
+  // ── Empty state ──
+  emptyCard: {
+    backgroundColor: '#fff', borderRadius: 24, padding: 30,
+    alignItems: 'center', marginHorizontal: 40,
+    shadowColor: '#000', shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.07, shadowRadius: 14, elevation: 5,
+  },
+  emptyTitle: { fontSize: 17, fontWeight: '800', color: '#2E3D2E', marginTop: 14 },
+  emptyMsg: { fontSize: 13, color: '#7A8A7A', textAlign: 'center', marginTop: 6, lineHeight: 19 },
 
   list: { flex: 1 },
   listContent: { paddingHorizontal: 20, paddingTop: 20 },
