@@ -9,7 +9,6 @@ def get_prolog_recommendations(completed_courses, difficulty, interests):
     KNOWLEDGE_BASE_DIR = (Path(__file__).resolve().parents[3] / 'prolog' / 'knowledge_base.pl').as_posix()
     RULES_DIR = (Path(__file__).resolve().parents[3] / 'prolog' / 'rules.pl').as_posix()
     SWIPL_PATH = settings.SWIPL_PATH
-    print(SWIPL_PATH)
 
     assertions = []
     for course_id in completed_courses:

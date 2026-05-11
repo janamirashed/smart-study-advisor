@@ -3,3 +3,4 @@ protobuf
 djangorestframework
 django
 google-generativeai
+django-cors-headers

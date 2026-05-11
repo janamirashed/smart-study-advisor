@@ -17,7 +17,6 @@ from dotenv import load_dotenv
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / '.env', override=True)
-print(os.getenv("SWIPL_PATH"))
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
@@ -26,7 +25,6 @@ print(os.getenv("SWIPL_PATH"))
 SECRET_KEY = 'django-insecure-sloj_r9w49(z+c=@6r_duv!@-p%g@r^0zol7c*^^m82uvu*+0e'
 SWIPL_PATH = os.getenv("SWIPL_PATH") or "swipl"
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
-print(SWIPL_PATH)
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
