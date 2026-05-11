@@ -5,7 +5,7 @@ from pathlib import Path
 from django.conf import settings
 
 
-def get_prolog_recommendations(completed_courses, difficulty, interests):
+def get_prolog_recommendations(completed_courses, difficulty, interests, rule):
     KNOWLEDGE_BASE_DIR = (Path(__file__).resolve().parents[3] / 'prolog' / 'knowledge_base.pl').as_posix()
     RULES_DIR = (Path(__file__).resolve().parents[3] / 'prolog' / 'rules.pl').as_posix()
     SWIPL_PATH = settings.SWIPL_PATH
@@ -25,7 +25,7 @@ def get_prolog_recommendations(completed_courses, difficulty, interests):
         f"consult('{KNOWLEDGE_BASE_DIR}'), "
         f"consult('{RULES_DIR}'), "
         f"{joined}, "
-        f"all_recommendations(s, Courses), "
+        f"{rule}(s, Courses), "
         f"write(Courses), nl."
     )
 
@@ -49,7 +49,8 @@ def get_prolog_recommendations(completed_courses, difficulty, interests):
     if not output or output == '[]':
         return []
 
-    ids = re.findall(r'\(\s*(\w+)\s*,', output)
+    raw = output[1:-1]
+    ids = [id.strip() for id in raw.split(',') if id.strip()]
     return ids
 
 

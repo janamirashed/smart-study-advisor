@@ -20,18 +20,42 @@ def recommend_prolog(request):
     if not serializer.is_valid():
         return Response(serializer.errors, status=400)
     data = serializer.validated_data
+    exact_match = True
     try:
         prolog_ids = get_prolog_recommendations(
             completed_courses=data['completed_courses'],
             difficulty=data['difficulty_preference'],
-            interests=data['interests']
+            interests=data['interests'],
+            rule='all_recommendations'
         )
     except RuntimeError as e:
         return Response({'error': str(e)}, status=500)
 
-    # courses is empty
     if not prolog_ids:
-        return Response({'recommendations': []})
+        exact_match = False
+        try:
+            prolog_ids = get_prolog_recommendations(
+            completed_courses=data['completed_courses'],
+            difficulty=data['difficulty_preference'],
+            interests=data['interests'],
+            rule='topic_recommendations'
+        )
+        except RuntimeError as e:
+            return Response({'error': str(e)}, status=500)
+
+    if not prolog_ids:
+        try:
+            prolog_ids = get_prolog_recommendations(
+            completed_courses=data['completed_courses'],
+            difficulty=data['difficulty_preference'],
+            interests=data['interests'],
+            rule='can_unlock'
+        )
+        except RuntimeError as e:
+            return Response({'error': str(e)}, status=500)
+
+    if not prolog_ids:
+        return Response({'recommendations': [], 'exact_match': exact_match})
 
     # found matching courses
     courses = Course.objects.filter(
@@ -39,7 +63,8 @@ def recommend_prolog(request):
     ).prefetch_related('prerequisites', 'topic')
 
     return Response({
-        'recommendations': CourseSerializer(courses, many=True).data
+        'recommendations': CourseSerializer(courses, many=True).data,
+        'exact_match': exact_match
     })
 
 @api_view(['POST'])

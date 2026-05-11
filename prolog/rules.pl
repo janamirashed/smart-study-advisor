@@ -40,13 +40,22 @@ course_info(ID, Code, Name, Year, Semester, Credits, Difficulty) :-
     course(ID, Code, Name, Year, Semester, Credits, Difficulty, _).
 
 % findall((Var1, Var2), Goal, List)
-all_recommendations(Student, CourseDetails) :-
-    findall((ID, Code, Name, Year, Semester, Credits, Difficulty), 
-            (recommend(Student, ID), course_info(ID, Code, Name, Year, Semester, Credits, Difficulty)), 
-            CourseDetails).
+all_recommendations(Student, CourseIds) :-
+    findall(ID, recommend(Student, ID),  CourseIds).
+
+topic_match(Student, CourseID):-
+     course(CourseID, _, _, _, _, _, _, _),
+    \+ completed(Student, CourseID),        
+    prerequisites_met(Student, CourseID), 
+    interest_matches(Student, CourseID).
+
+topic_recommendations(Student, CourseIds) :-
+    findall(ID, topic_match(Student, ID), CourseIds).
 
 
-can_unlock(Student, Course) :-
-    findall((ID, Code, Name, Year, Semester, Credits, Difficulty), 
-            (prerequisites_met(Student, ID), course_info(ID, Code, Name, Year, Semester, Credits, Difficulty)), 
-            CourseDetails).
+can_unlock(Student, CourseIds) :-
+    findall(ID,
+            (course(ID, _, _, _, _, _, _, _),
+             \+ completed(Student, ID),
+             prerequisites_met(Student, ID)),
+            CourseIds).
