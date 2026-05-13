@@ -4,21 +4,28 @@
 
 A hybrid AI course advisory system that combines **logic programming** (SWI-Prolog) and **generative AI** (Gemini API) to recommend university courses based on a student's completed courses, difficulty preference, and topic interests.
 
+---
+
+## Demo
+
+https://github.com/user-attachments/assets/Paradigms%20demo.mp4
+
+> *Full end-to-end walkthrough on a physical Android device — Prolog Logic mode and Gemini AI mode side by side.*
+
+---
 
 ## Architecture
 
 The system is composed of three distinct layers: a React Native mobile front-end, a Django REST API back-end, and two AI/logic engines (SWI-Prolog and the Gemini API). The table below summarises where each paradigm is used and why it fits the problem it solves.
 
-| Paradigm  | Where it is used | Why it fits |
+| Paradigm | Where it is used | Why it fits |
 | :---- | :---- | :---- |
-| Logic  | prolog/rules.pl  recommend/2, all\_recommendations/2, topic\_recommendations/2, can\_unlock/2  | Course eligibility is a constraint-satisfaction problem: Prolog's backward-chaining inference gives deterministic, explainable results. |
-| OOP  | backend/advisor/models.py   Course, Topic  | Real-world entities with attributes and relationships map naturally to classes.  |
-| Functional  | backend/advisor/serializers.py  CourseSerializer, StudentInputSerializer  | Pure data transformation with no side effects — JSON goes in, validated Python objects come out, or model instances go in, JSON comes out. Same input always produces same output.  |
-| Imperative  | backend/advisor/views.py  recommend\_prolog(), recommend\_ai()  | Request handling is inherently sequential: validate → call service → check result → return response. Each step depends on the previous one completing successfully.  |
+| Logic | `prolog/rules.pl` — `recommend/2`, `all_recommendations/2`, `topic_recommendations/2`, `can_unlock/2` | The logic layer handles course eligibility as a rule-based problem. Prolog checks course requirements using logical reasoning, which produces clear and predictable recommendations. |
+| OOP | `backend/advisor/models.py` — `Course`, `Topic` | `Course` and `Topic` are represented as classes that inherit from Django's `models.Model`, allowing them to map real-world entities with attributes and relationships. |
+| Functional | `backend/advisor/serializers.py` — `CourseSerializer`, `StudentInputSerializer` | Pure data transformation with no side effects — JSON goes in, validated Python objects come out, or model instances go in, JSON comes out. The same input always produces the same output. |
+| Imperative | `backend/advisor/views.py` — `recommend_prolog()`, `recommend_ai()` | Request handling is inherently sequential: validate → call service → check result → return response. Each step depends on the previous one completing successfully. |
 
-### 
-
-
+---
 
 ## Prolog Logic Layer
 
@@ -37,7 +44,7 @@ The Django view (`views.py`) tries these three rules in sequence, returning the 
 
 The AI service (`ai_service.py`) sends a structured prompt to the Gemini 3 Flash model via the `google-generativeai` SDK. The prompt includes the student's completed courses, difficulty preference, and interests, and requests a JSON array of 3–5 course recommendations with a `reason` field for each. The response is parsed and normalised to the same shape used by the Prolog pipeline before serialisation to the client.
 
-The AI mode excels where the Prolog rules are too narrow — for instance, when a student's interest topics span an unusual combination or when the desired difficulty is not yet available for their unlocked courses. The LLM can reason across these edge cases using world knowledge about course content.
+The AI mode works well in situations where the Prolog rules are too limited. For example, if a student has an unusual mix of interests or wants a difficulty level that is not yet available in their unlocked courses, the AI can still make useful recommendations by understanding course content more flexibly.
 
 ---
 
@@ -56,31 +63,44 @@ Both screens share the same soft green/dusty-rose palette and respect the same r
 
 ### Prolog — Strengths and Limitations
 
-Prolog's declarative style maps perfectly onto the prerequisite graph: a rule like `prerequisites_met/2` is a direct transcription of the problem statement — all prerequisites must be completed.
+Prolog's style fits this problem naturally. When we write a rule like "prerequisites are met if all required courses are done," it reads almost like plain English — we're not explaining *how* to check it, just *what* the condition is. This maps directly onto how academic advising actually works.
 
-The inference engine is transparent: given a recommendation, it is trivial to trace exactly which rules are fired. This explainability is valuable in an academic advising context where students and staff may need to audit or challenge a recommendation.
+It's also easy to trace *why* a course was recommended. We can follow the exact chain of rules that led to a decision, which matters in an advising system — a student should be able to ask "why did you recommend this?" and get a real answer.
 
-The principal limitation is brittleness. The three-tier fallback (`all_recommendations` → `topic_recommendations` → `can_unlock`) was introduced precisely because the strict conjunction of four conditions (prerequisites + difficulty + interest + not already completed) produced empty result sets for students with atypical profiles. The rules encode exactly what the developers anticipated.
+**Where Prolog struggled:**
+
+The system became brittle when too many conditions had to be true at the same time. The recommendation rule required four things to all hold together: prerequisites done, difficulty appropriate, topic matches interest, and course not already taken. If even one of those failed, Prolog returned nothing — no recommendation at all.
+
+To work around this, we added a three-level fallback:
+1. Try the full strict recommendation first
+2. If that gives nothing, relax it to topic-only matching
+3. If still nothing, just find any course the student could unlock next
+
+This fallback chain overcomes the fact that strict logical conjunction is all-or-nothing — there is no built-in notion of "mostly matches" in Prolog.
+
+---
 
 ### Gemini AI — Strengths and Limitations
 
-The LLM approach inverts the trade-off: it generalises readily — even hallucinating plausible-sounding courses in some cases — but provides no formal guarantees.
+The LLM approach inverts the trade-off: it is more flexible and can handle a wider variety of cases, but its recommendations are not guaranteed to always follow strict logical rules.
 
 A student whose interest topics do not appear in the prompt may still receive relevant suggestions because the model reasons about course content rather than topic identifiers. Crucially, the model returns a `reason` field for each course, giving the student a natural-language explanation that Prolog cannot produce.
 
-The downside is non-determinism and potential factual errors. The model may recommend a course the student has already completed, or suggest a course that does not exist in the curriculum. 
+The downside is non-determinism and potential factual errors. The model may suggest a course that does not exist in the curriculum.
+
+---
 
 ### Preferred Approach for a Real System
 
-For a real AI course advisory system the ideal architecture is a hybrid that uses each paradigm where it is strongest:
+For a real AI course advisory system, the ideal architecture is a hybrid that uses each paradigm where it is strongest:
 
-- **Prolog (or a graph-based constraint solver) as the eligibility gate.** Before any recommendation is surfaced, the system must verify that the student satisfies all prerequisites. This is a hard constraint that should never be delegated to a probabilistic model.
-- **An LLM as the ranking and explanation layer.** Given the Prolog-filtered candidate set, the LLM ranks courses by relevance to the student's expressed interests and career goals, and drafts a concise, personalised explanation. This keeps the creative, language-generation strengths of the model in scope while removing its weakest point (constraint satisfaction).
-- **A relational database as the canonical source of truth.** All structured facts (courses, prerequisites, credit hours) live in the DB, seeded from and validated against the Prolog knowledge base. The LLM never reads or writes the DB directly — it only sees a filtered, serialised snapshot.
+- **Prolog as the eligibility checker.** Before showing any recommendation, the system verifies that the student meets all prerequisites. Since this is a strict requirement, it should not rely on a probabilistic AI model.
+- **The LLM for ranking and explaining recommendations.** After Prolog filters the eligible courses, the LLM ranks them based on the student's interests and career goals, then generates a short personalised explanation. This uses the LLM's strength in understanding and generating language while avoiding its weakness in handling strict rules and constraints.
+- **A relational database as the main source of truth.** All structured facts (courses, prerequisites, credit hours) live in the DB, seeded from and validated against the Prolog knowledge base. The LLM never reads or writes the DB directly — it only receives a filtered and serialised set of data.
 
-This layered design would give the system the deterministic correctness of symbolic AI for constraint checking, the natural-language reasoning of generative AI for personalisation, and the transactional reliability of a relational store for data integrity. It reflects the direction industry tooling is moving: retrieval-augmented generation (RAG) pipelines with structured knowledge sources feeding an LLM.
+This layered design combines the best of each tool: Prolog guarantees that eligibility rules are always checked correctly, the LLM produces personalised and natural-sounding recommendations, and the database ensures that course data is never lost or corrupted. This approach mirrors how modern AI systems are built in industry — a pattern known as RAG (Retrieval-Augmented Generation), where an LLM is given pre-filtered, reliable information instead of being left to guess on its own.
 
-In summary, neither Prolog nor the LLM alone is sufficient. Prolog excels at structured, verifiable reasoning but cannot handle ambiguity or produce friendly explanations. The LLM excels at natural language and generalisation but cannot be trusted to respect hard constraints without a formal check. The two paradigms are complementary, and a mature advising system should use both.
+In summary, neither Prolog nor the LLM alone is sufficient. Prolog excels at structured, verifiable reasoning but cannot handle ambiguity or produce friendly explanations. The LLM excels at natural language and generalisation but cannot be trusted to respect hard constraints without a formal check. The two paradigms are complementary, and a good advising system should use both.
 
 ---
 
@@ -126,7 +146,7 @@ With only one course completed there are no medium-difficulty AI courses whose p
 |:---:|:---:|:---:|
 | ![HomeScreen AI mode](assets/7.jpg) | ![Gemini thinking](assets/8.jpg) | ![4 Gemini results](assets/9.jpg) |
 
-**Result:** Gemini returned 4 courses — Introduction to Computer Science (CSE 121), Linear Algebra (MATH 210), Fundamentals of Artificial Intelligence (CSE 330), and a fourth course — each accompanied by a natural-language justification (e.g. *"AI and Machine Learning are heavily based on linear algebra; this is the logical next step after Math-1"*). The recommendations are contextually sensible, but the course codes and names do not exist in the actual knowledge base, demonstrating the LLM's known limitation: without a prerequisite gate it can hallucinate plausible-sounding but non-existent entries. This confirms that the Gemini mode is best paired with a validation layer in production.
+**Result:** Gemini returned 4 courses — Introduction to Computer Science (CSE 121), Linear Algebra (MATH 210), Fundamentals of Artificial Intelligence (CSE 330), and a fourth course — each accompanied by a natural-language justification. The recommendations are contextually sensible, but the course codes and names do not exist in the actual knowledge base, demonstrating the LLM's known limitation: without a prerequisite gate it can hallucinate plausible-sounding but non-existent entries. This confirms that the Gemini mode is best paired with a validation layer in production.
 
 ---
 
@@ -136,9 +156,9 @@ With only one course completed there are no medium-difficulty AI courses whose p
 .
 ├── backend/
 │   ├── advisor/
-│   │   ├── models.py           # Course, Topic Django models
-│   │   ├── serializers.py      # DRF serializers
-│   │   ├── views.py            # API endpoints + Prolog fallback logic
+│   │   ├── models.py               # Course, Topic Django models
+│   │   ├── serializers.py          # DRF serializers
+│   │   ├── views.py                # API endpoints + Prolog fallback logic
 │   │   ├── urls.py
 │   │   └── services/
 │   │       ├── prolog_service.py   # SWI-Prolog subprocess bridge
@@ -148,9 +168,9 @@ With only one course completed there are no medium-difficulty AI courses whose p
 │   └── smart_advisor/
 │       └── settings.py
 ├── prolog/
-│   ├── knowledge_base.pl       # Course facts + prerequisite graph + topic tags
-│   ├── rules.pl                # recommend/2, all_recommendations/2, fallback rules
-│   └── queries.pl              # Sample student queries for testing
+│   ├── knowledge_base.pl           # Course facts + prerequisite graph + topic tags
+│   ├── rules.pl                    # recommend/2, all_recommendations/2, fallback rules
+│   └── queries.pl                  # Sample student queries for testing
 ├── mobile/
 │   ├── App.js
 │   └── src/
@@ -161,7 +181,7 @@ With only one course completed there are no medium-difficulty AI courses whose p
 │       │   └── RecommendationCard.js
 │       └── services/
 │           └── api.js
-└── assets/                     # Screenshots used in this README
+└── assets/                         # Screenshots and demo video
 ```
 
 ---
