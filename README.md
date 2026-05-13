@@ -8,7 +8,7 @@ A hybrid AI course advisory system that combines **logic programming** (SWI-Prol
 
 ## Demo
 
-https://github.com/user-attachments/assets/Paradigms%20demo.mp4
+https://github.com/janamirashed/smart-study-advisor/releases/download/v1.0/smart-study-advisor.mp4
 
 > *Full end-to-end walkthrough on a physical Android device — Prolog Logic mode and Gemini AI mode side by side.*
 
