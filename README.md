@@ -2,11 +2,20 @@
 
 # Smart Study Advisor
 
-**A hybrid AI course recommendation system combining logic programming (SWI-Prolog) and generative AI (Gemini) — served by a Django REST API with a React Native mobile frontend.**
+**A hybrid AI course recommendation system combining logic programming (SWI-Prolog) and generative AI (Gemini), served by a Django REST API with a React Native mobile frontend.**
 
-![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![Django](https://img.shields.io/badge/Django-092E20?style=for-the-badge&logo=django&logoColor=white)
-![React Native](https://img.shields.io/badge/React%20Native-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+[![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
+[![Django](https://img.shields.io/badge/Django-092E20?style=flat-square&logo=django&logoColor=white)](https://www.djangoproject.com/)
+[![React Native](https://img.shields.io/badge/React%20Native-20232A?style=flat-square&logo=react&logoColor=61DAFB)](https://reactnative.dev/)
+
+<sub>
+<a href="#overview">Overview</a> &nbsp;·&nbsp;
+<a href="#architecture">Architecture</a> &nbsp;·&nbsp;
+<a href="#screenshots">Screenshots</a> &nbsp;·&nbsp;
+<a href="#features">Features</a> &nbsp;·&nbsp;
+<a href="#tech-stack">Tech Stack</a> &nbsp;·&nbsp;
+<a href="#running-locally">Run Locally</a>
+</sub>
 
 </div>
 
@@ -21,7 +30,7 @@ Given a student's completed courses, difficulty preference, and topic interests,
 ## Architecture
 
 | Component | Technology | Role |
-|-----------|------------|------|
+| :--- | :--- | :--- |
 | Logic Engine | SWI-Prolog | Deterministic prerequisite checking and constraint-based recommendation via backward-chaining inference |
 | AI Engine | Gemini API | Natural-language reasoning for flexible, context-aware recommendations and per-course explanations |
 | Backend | Django REST | Orchestrates both engines, applies fallback logic, serializes results uniformly |
@@ -45,7 +54,7 @@ Given a student's completed courses, difficulty preference, and topic interests,
 
 **Prolog Mode**
 - Three-tier fallback: exact match → topic match → prerequisite-only match
-- Transparent, traceable reasoning — every recommendation maps to a specific rule
+- Transparent, traceable reasoning; every recommendation maps to a specific rule
 - Knowledge base encodes 4 years of courses with prerequisites and topic tags
 
 **Gemini AI Mode**
@@ -63,7 +72,7 @@ Given a student's completed courses, difficulty preference, and topic interests,
 ## Tech Stack
 
 | Layer | Technology |
-|-------|------------|
+| :--- | :--- |
 | Backend | Python 3, Django REST Framework |
 | Logic | SWI-Prolog (via subprocess bridge) |
 | AI | Gemini API (`google-generativeai` SDK) |
@@ -99,3 +108,14 @@ Update `BASE_URL` in `mobile/src/services/api.js` to your machine's LAN IP.
 ## Authors
 
 Jana Rashed · Esraa AbdElHay · Nour Saraf
+
+---
+
+<div align="center">
+<sub>
+<strong>Jana Rashed</strong> &nbsp;·&nbsp;
+<a href="https://github.com/janamirashed">GitHub</a> &nbsp;·&nbsp;
+<a href="https://www.linkedin.com/in/jana-rashed/">LinkedIn</a> &nbsp;·&nbsp;
+<a href="https://janamirashed.github.io/my-portfolio/">Portfolio</a>
+</sub>
+</div>
