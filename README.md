@@ -2,6 +2,7 @@
 
 # Smart Study Advisor
 
+[![CI](https://img.shields.io/github/actions/workflow/status/janamirashed/smart-study-advisor/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/janamirashed/smart-study-advisor/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/Python-3-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![Django](https://img.shields.io/badge/Django-DRF-092E20?style=flat-square&logo=django&logoColor=white)](https://www.djangoproject.com/)
 [![React Native](https://img.shields.io/badge/React_Native-Expo-20232A?style=flat-square&logo=react&logoColor=61DAFB)](https://reactnative.dev/)
@@ -12,6 +13,7 @@
 <a href="#screenshots">Screenshots</a> &nbsp;·&nbsp;
 <a href="#features">Features</a> &nbsp;·&nbsp;
 <a href="#tech-stack">Tech Stack</a> &nbsp;·&nbsp;
+<a href="#structure">Structure</a> &nbsp;·&nbsp;
 <a href="#run-locally">Run Locally</a>
 </sub>
 
@@ -74,6 +76,34 @@ Given a student's completed courses, difficulty preference, and topic interests,
 | AI | Gemini API (`google-generativeai` SDK) |
 | Database | SQLite (seeded from Prolog KB) |
 | Mobile | React Native, Expo |
+
+## Structure
+
+<details>
+<summary><b>View directory tree</b></summary>
+
+```text
+smart-study-advisor/
+├── .github/workflows/ci.yml
+├── assets/
+│   ├── 1.jpg ... 9.jpg           # Mobile app screenshots
+│   └── smart-study-advisor.mp4   # Demo video
+├── backend/
+│   ├── manage.py
+│   ├── requirements.txt
+│   ├── advisor/                  # Models, serializers, views, Prolog & AI services
+│   └── smart_advisor/            # Django project settings & URLs
+├── mobile/
+│   ├── App.js
+│   ├── package.json
+│   └── src/                      # Screens, components, API service
+└── prolog/
+    ├── knowledge_base.pl         # 4-year course catalog & prerequisites
+    ├── rules.pl                  # Recommendation rules
+    └── queries.pl                # Query helpers
+```
+
+</details>
 
 ## Run Locally
 
