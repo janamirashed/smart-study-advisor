@@ -2,11 +2,9 @@
 
 # Smart Study Advisor
 
-**A hybrid AI course recommendation system combining logic programming (SWI-Prolog) and generative AI (Gemini), served by a Django REST API with a React Native mobile frontend.**
-
-[![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
-[![Django](https://img.shields.io/badge/Django-092E20?style=flat-square&logo=django&logoColor=white)](https://www.djangoproject.com/)
-[![React Native](https://img.shields.io/badge/React%20Native-20232A?style=flat-square&logo=react&logoColor=61DAFB)](https://reactnative.dev/)
+[![Python](https://img.shields.io/badge/Python-3-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
+[![Django](https://img.shields.io/badge/Django-DRF-092E20?style=flat-square&logo=django&logoColor=white)](https://www.djangoproject.com/)
+[![React Native](https://img.shields.io/badge/React_Native-Expo-20232A?style=flat-square&logo=react&logoColor=61DAFB)](https://reactnative.dev/)
 
 <sub>
 <a href="#overview">Overview</a> &nbsp;·&nbsp;
@@ -14,18 +12,18 @@
 <a href="#screenshots">Screenshots</a> &nbsp;·&nbsp;
 <a href="#features">Features</a> &nbsp;·&nbsp;
 <a href="#tech-stack">Tech Stack</a> &nbsp;·&nbsp;
-<a href="#running-locally">Run Locally</a>
+<a href="#run-locally">Run Locally</a>
 </sub>
 
 </div>
 
 ---
 
+A hybrid AI course recommendation system combining logic programming (SWI-Prolog) and generative AI (Gemini), served by a Django REST API with a React Native mobile frontend.
+
 ## Overview
 
 Given a student's completed courses, difficulty preference, and topic interests, the system produces course recommendations through two selectable modes: a Prolog logic engine that deterministically checks prerequisites and constraint rules, and a Gemini AI engine that reasons over the same profile using natural language. Both share the same Django API and return results in the same structure.
-
----
 
 ## Architecture
 
@@ -37,18 +35,18 @@ Given a student's completed courses, difficulty preference, and topic interests,
 | Database | SQLite + Django ORM | Stores course catalogue seeded from the Prolog knowledge base |
 | Mobile | React Native / Expo | Cross-platform UI for preference input and animated recommendation display |
 
----
-
 ## Screenshots
 
 <div align="center">
-  <img src="assets/4.jpg" width="24%" />
-  <img src="assets/7.jpg" width="24%" />
-  <img src="assets/6.jpg" width="24%" />
-  <img src="assets/9.jpg" width="24%" />
+  <img src="assets/4.jpg" width="24%" alt="Advisor mode" />
+  <img src="assets/7.jpg" width="24%" alt="Course selection" />
+  <img src="assets/6.jpg" width="24%" alt="Recommendations" />
+  <img src="assets/9.jpg" width="24%" alt="Course details" />
 </div>
 
----
+<p align="center">
+  <sub>Demo video: <a href="assets/smart-study-advisor.mp4">assets/smart-study-advisor.mp4</a></sub>
+</p>
 
 ## Features
 
@@ -59,15 +57,13 @@ Given a student's completed courses, difficulty preference, and topic interests,
 
 **Gemini AI Mode**
 - Sends structured student profile to Gemini Flash
-- Returns 3–5 recommendations each with a natural-language `reason` field
+- Returns 3-5 recommendations each with a natural-language `reason` field
 - Handles edge cases where Prolog rules are too narrow
 
 **Mobile App**
 - Course selection grouped by year in expandable accordions
 - Staggered slide/fade animation on results
 - Consistent UI across both advisor modes
-
----
 
 ## Tech Stack
 
@@ -79,9 +75,7 @@ Given a student's completed courses, difficulty preference, and topic interests,
 | Database | SQLite (seeded from Prolog KB) |
 | Mobile | React Native, Expo |
 
----
-
-## Running Locally
+## Run Locally
 
 **Prerequisites:** Python 3, Node.js 18+, SWI-Prolog, Gemini API key
 
@@ -93,7 +87,7 @@ python manage.py migrate
 python manage.py seed_courses
 python manage.py runserver
 ```
-Set `SWIPL_PATH` and `GEMINI_API_KEY` in `backend/.env`
+Set `SWIPL_PATH` and `GEMINI_API_KEY` in `backend/.env`.
 
 **Mobile**
 ```bash
@@ -102,8 +96,6 @@ npm install
 npx expo start
 ```
 Update `BASE_URL` in `mobile/src/services/api.js` to your machine's LAN IP.
-
----
 
 ## Authors
 
