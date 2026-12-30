@@ -8,9 +8,9 @@
 [![React Native](https://img.shields.io/badge/React_Native-Expo-20232A?style=flat-square&logo=react&logoColor=61DAFB)](https://reactnative.dev/)
 
 <sub>
+<a href="#demo"><b>Demo</b></a> &nbsp;·&nbsp;
 <a href="#overview">Overview</a> &nbsp;·&nbsp;
 <a href="#architecture">Architecture</a> &nbsp;·&nbsp;
-<a href="#screenshots">Screenshots</a> &nbsp;·&nbsp;
 <a href="#features">Features</a> &nbsp;·&nbsp;
 <a href="#tech-stack">Tech Stack</a> &nbsp;·&nbsp;
 <a href="#structure">Structure</a> &nbsp;·&nbsp;
@@ -37,17 +37,14 @@ Given a student's completed courses, difficulty preference, and topic interests,
 | Database | SQLite + Django ORM | Stores course catalogue seeded from the Prolog knowledge base |
 | Mobile | React Native / Expo | Cross-platform UI for preference input and animated recommendation display |
 
-## Screenshots
-
-<div align="center">
-  <img src="assets/4.jpg" width="24%" alt="Advisor mode" />
-  <img src="assets/7.jpg" width="24%" alt="Course selection" />
-  <img src="assets/6.jpg" width="24%" alt="Recommendations" />
-  <img src="assets/9.jpg" width="24%" alt="Course details" />
-</div>
+## Demo
 
 <p align="center">
-  <sub>Demo video: <a href="assets/smart-study-advisor.mp4">assets/smart-study-advisor.mp4</a></sub>
+  <img src="docs/demo.gif" alt="Smart Study Advisor demo" width="100%">
+</p>
+
+<p align="center">
+  <sub>Full-resolution 1080p video: <a href="docs/demo.mp4">docs/demo.mp4</a> &nbsp;·&nbsp; Mobile screenshots: <a href="assets/">assets/</a></sub>
 </p>
 
 ## Features
@@ -85,6 +82,9 @@ Given a student's completed courses, difficulty preference, and topic interests,
 ```text
 smart-study-advisor/
 ├── .github/workflows/ci.yml
+├── docs/
+│   ├── demo.gif
+│   └── demo.mp4
 ├── assets/
 │   ├── 1.jpg ... 9.jpg           # Mobile app screenshots
 │   └── smart-study-advisor.mp4   # Demo video
